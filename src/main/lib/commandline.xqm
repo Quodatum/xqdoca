@@ -8,7 +8,7 @@ module namespace cmd = 'quodatum:tools:commandline';
 import module namespace semver = "http://exist-db.org/xquery/semver" at "semver.xqm";
 declare namespace pkg="http://expath.org/ns/pkg";
 
-declare variable $cmd:repo-list:= xs:anyURI("https://raw.githubusercontent.com/expkg-zone58/catalog/main/repositories.xml");
+declare variable $cmd:REPO-LIST := xs:anyURI("https://raw.githubusercontent.com/expkg-zone58/catalog/main/repositories.xml");
 
 (:~  simple command line parse splits on space unless in quotes :)
 declare function cmd:parse-args($str as xs:string)
@@ -43,20 +43,29 @@ as map(*){
 (:~ raise error if deps missing
 @error  pkg:version Basex version running now is not supported
 @error  pkg:missing package missing
-@return version :)
+:)
 declare function cmd:check-dependencies($pkg as element(pkg:package))
 as empty-sequence(){
   let $basex:=$pkg/pkg:dependency[@processor="http://basex.org/"]
-  let $basex-active:= db:system()/generalinformation/version
+  let $basex-active:= cmd:basex-ver()
   return 
          if(cmd:semver-fails( $basex-active , $basex))
-         then error(xs:QName("pkg:version"),``[BaseX version `{ $basex-active }`  not be supported]``)
+         then error(xs:QName("pkg:version"),``[BaseX version `{ $basex-active }`  not supported]``)
          else (
                   for $p in $pkg/pkg:dependency[@name]
                   return if(cmd:not-installed($p/@name,$p)) 
                         then error(xs:QName("pkg:missing"),"No suitable version found in repo for: " || $p/@name) 
                         else ()
                )
+};
+
+(: semver :)
+declare function  cmd:basex-ver(){
+ let $v:= db:system()/generalinformation/version
+ return fn:tokenize($v, ' ')
+        ->(if(count(.)=3 )
+           then `{.[1]}-{.[2]}+{.[3]}` 
+           else .[1])
 };
 
 (:~ check if semver $version is NOT allowed by $spec 
@@ -102,6 +111,6 @@ declare function cmd:install-dependencies($pkg as element(pkg:package))
 as empty-sequence(){
     for  $p in $pkg/pkg:dependency[@name]
     where cmd:not-installed($p/@name,$p)
-    let $src:=cmd:package-url($p/@name, $p, $cmd:repo-list)
+    let $src:=cmd:package-url($p/@name, $p, $cmd:REPO-LIST)
     return repo:install($src=>trace("Installing: "))
 };

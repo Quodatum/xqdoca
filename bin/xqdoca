@@ -9,5 +9,4 @@ while [ -h "$FILE" ] ; do
            cd -P "$(dirname "$SRC")" && pwd )/$(basename "$SRC")"
 done
 MAIN="$( cd -P "$(dirname "$FILE")/.." && pwd )"
-
-basex -bargs="%*"  $MAIN/src/main/xqdoca-cmd.xq
+basex -bargs="$@"  $MAIN/src/main/xqdoca-cmd.xq
