@@ -19,7 +19,7 @@ declare namespace xqdoc="http://www.xqdoc.org/1.0";
  @param $opts {"body-full","body-items","refs"}
 
 :)
-declare function xqdc:build($parse as element(XQuery),
+declare function xqdc:build($parse as element(Module),
                             $url as xs:string,
                             $opts as map(*)
 ) as element(xqdoc:xqdoc)
@@ -59,9 +59,9 @@ let $uri:=if($type eq 'library')
           then $parse/LibraryModule/ModuleDecl/URILiteral/xqdc:unquote(.) 
           else $url=>translate("\","/")=>replace(".*/(.*)","$1")
 
-let $com:=util:or(xqcom:comment($parse)
-                  ,xqcom:comment($parse/(LibraryModule|MainModule))
-                 )
+let $com:=xqcom:comment($parse) otherwise
+                  xqcom:comment($parse/(LibraryModule|MainModule))
+            
                 (: =>trace("Mod comm: ") :)
           
 return 
@@ -201,7 +201,7 @@ as element(xqdoc:function){
   return <xqdoc:function>
     {  $fundecl/TOKEN[.="external"]!attribute external {"true"},
        attribute arity {count($params)},
-      xqcom:comment(util:or($fundecl/..,$fundecl/../Prolog))}
+      xqcom:comment($fundecl/.. otherwise fundecl/../Prolog)}
 		<xqdoc:name>{ 
       $fundecl/EQName/string() 
       (:~ =>trace("FUN: ") ~:)
@@ -306,7 +306,7 @@ as element(xqdoc:annotation)
         case element(TOKEN)  | element(EQName) | text()  (: ignore these :)
           return ()
         default 
-        return ( prof:dump(name($a),"DDDDD") ,error())
+        return ( message(name($a),"DDDDD") ,error())
 }</xqdoc:annotation>
 };
 
@@ -325,7 +325,7 @@ as xs:boolean{
 (:~ default function namespace
  : NOTE if parse failed will return "http://www.w3.org/2005/xpath-functions"
  :)
-declare function xqdc:default-fn-uri($xqparse as element(XQuery))
+declare function xqdc:default-fn-uri($xqparse as element(Module))
 as xs:string
 {
   let $def-fn:= $xqparse/*//Prolog/DefaultNamespaceDecl

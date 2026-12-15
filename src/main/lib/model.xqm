@@ -106,13 +106,13 @@ as map(*)
 {  
    let $xq as xs:string := unparsed-text($url)
    let $parse:= xqp:parse($xq,$opts?platform)
-   let $isParsed:=  $parse instance of element(XQuery)
+   let $isParsed:=  $parse instance of element(Module)
    let $result:= map{ 
               "xqparse": $parse,
-              "isParsed":  $parse instance of element(XQuery)
+              "isParsed":  $parse instance of element(Module)
               }
    
-   let $analysis:= if($isParsed)
+   let $analysis:= if($isParsed=>trace("OK " || $url))
                    then let $xqdoc:=  xqdc:build($parse,$spath,$opts)                    
                      let $namespaces:= xqd:namespaces( $xqdoc, $opts?platform) 
                                                   (:~ =>trace("prefixes: ") ~:)
@@ -125,7 +125,7 @@ as map(*)
                                 "namespace":$xqdoc/xqdoc:module/xqdoc:uri/string(), 
                                 "default-fn-uri": xqdc:default-fn-uri($parse)      
                                 }
-                    else prof:dump($url,"PARSE FAIL: ")
+                    else message($url,"PARSE FAIL: ")
     return ($result,$analysis)=>map:merge()                         
  
 };

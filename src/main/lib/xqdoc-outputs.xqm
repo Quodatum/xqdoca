@@ -61,7 +61,7 @@ return
  ::)
 declare function xqo:renderers($funs as function (*)*, $qname as xs:QName)
 as function (*)* { for $f in $funs
-let $ann := inspect:function-annotations($f)
+let $ann := function-annotations($f)
 where map:contains($ann, $qname) and map:contains($ann, $xqo:ann-output)
 return $f };
 
@@ -69,7 +69,7 @@ return $f };
  : info about a render function
  ::)
 declare function xqo:render-map($function as function (*)?)
-as map (*) { let $ann := inspect:function-annotations($function)
+as map (*) { let $ann := function-annotations($function)
 let $key :=
     if (map:contains($ann, $xqo:module)) then
         $xqo:module

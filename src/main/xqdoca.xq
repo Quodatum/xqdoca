@@ -34,11 +34,12 @@ let $target:= $options?target
               
 (: add computed defaults :)
 let $options:=opts:merge($options,map{
-                      "project": tokenize($efolder,"\" || file:dir-separator() )[last()-1],
+                      "project": tokenize($efolder=>trace("EFOL"),file:dir-separator() )[last()-1],
                       "xqdoca": doc("expath-pkg.xml")/*/@version/string()
                       })
 
-let $files:=xqd:find-sources($efolder, $options?extensions)
+let $files:=xqd:find-sources($efolder, $options?extensions)=>trace("FILES")
+
 let $model:= xqd:snap($efolder, $files, $options)
 let $_:=trace(0,"SNAP complete") 
 (: generate  outputs :)

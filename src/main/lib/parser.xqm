@@ -6,8 +6,8 @@ xquery version "3.1";
 :)
 
 module namespace xqp = 'quodatum:xqdoca.parser';
+import module namespace xp="java:org.quodatum.parser.Basex131";
 
-import module namespace xp="expkg-zone58:text.parse";
 import module namespace xqn = 'quodatum:xqdoca.namespaces' at "xqdoc-namespace.xqm";
 
 declare namespace xqdoc="http://www.xqdoc.org/1.0";
@@ -29,7 +29,7 @@ declare variable $xqp:trace as xs:boolean:=false();
  : @result map where keys are Qname with # arity items are xqParse trees
  : @param $def-fn default function namespace
  :)
-declare function xqp:funmap($e as element(XQuery),$prefixes as map(*),$def-fn as xs:string)
+declare function xqp:funmap($e as element(Module),$prefixes as map(*),$def-fn as xs:string)
 as map(*)
 {
  let $items:=for $f in $e//FunctionDecl
@@ -48,12 +48,12 @@ as map(*)
 };
 
 (:~ parse XQuery 
- : result is <XQuery> or <ERROR>
+ : result is <Module> or <ERROR>
  :)
 declare function xqp:parse($xq as xs:string,$platform as xs:string)
 as element(*)
 { 
-  xp:parse($xq ,$xqp:xparse_opts($platform)) 
+  xp:parseModule($xq (:,$xqp:xparse_opts($platform):)) 
 };
 
 declare function xqp:trace($items as item()*,$label as xs:string)

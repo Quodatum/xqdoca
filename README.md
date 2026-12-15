@@ -248,7 +248,7 @@ classDiagram
     <<element(xqdoc)>>
     }
    class xqparse {
-   <<element(XQUERY)>>
+   <<element(Module)>>
    }
    model "0..n" --|> file : files
    file "1" --|> xqdoc : xqdoc

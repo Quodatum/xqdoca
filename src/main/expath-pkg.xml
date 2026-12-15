@@ -3,5 +3,7 @@
          version="0.9.3" spec="1.0" xmlns="http://expath.org/ns/pkg">
   <title>XQdocA - XQuery code documentation generator</title>
   <dependency processor="http://basex.org/" semver-min="10.0" />
+  <!--
   <dependency name="http://expkg-zone58.github.io/ex-xparse" semver-min="0.7.12" />
+  -->
 </package>

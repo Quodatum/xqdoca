@@ -1,6 +1,6 @@
 (: parse with namespace change :)
 import module namespace xp="expkg-zone58:text.parse";
-declare %updating function local:decl($tree as element(XQuery),
+declare %updating function local:decl($tree as element(Module),
                                       $ns as xs:string)
 {
   replace value of node 
