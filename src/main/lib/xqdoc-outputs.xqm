@@ -3,7 +3,7 @@ xquery version "3.1";
 
 (:~
  : o/p  utils
- : @Copyright (c) 2019-2025 Quodatum Ltd
+ : @Copyright (c) Quodatum 
  : @author Andy Bunce, Quodatum, License: Apache-2.0
  ::)
 
@@ -15,24 +15,17 @@ module namespace xqo = 'quodatum:xqdoca.outputs';
 declare namespace xqdoca = "https://github.com/Quodatum/xqdoca";
 
 (:~ annotation for module derived output :)
-
-
-declare variable $xqo:module := QName("https://github.com/Quodatum/xqdoca",
-                                      "module");
-
+declare variable $xqo:module := #xqdoca:module;
 (:~ annotation for global derived output :)
-declare variable $xqo:global := QName("https://github.com/Quodatum/xqdoca",
-                                      "global");
-
+declare variable $xqo:global := #xqdoca:global;
 (:~ annotation used to indicate serialization options :)
-declare variable $xqo:ann-output := QName("https://github.com/Quodatum/xqdoca",
-                                          "output");
+declare variable $xqo:ann-output := #xqdoca:output;
 
 (:~ defined serialization options :)
 declare variable $xqo:outputs := map { 
-    "html5" : map { "method" : "html", "version" : "5.0", "indent" : "no" }, 
-    "xhtml" : map { "method" : "xhtml",   "version" : "1.0",  'html-version': '5.0', "indent" : "no" }, 
-    "xml" : map { "indent" : "no" },
+    "html5" : map { "method" : "html", "version" : "5.0", "indent" : false() }, 
+    "xhtml" : map { "method" : "xhtml",   "version" : "1.0",  'html-version': 5.0, "indent" : false() }, 
+    "xml" : map { "indent" : false() },
     "json" : map { "method" : "json" }, 
     "text" : map { "method" : "text" } };
 
@@ -61,15 +54,17 @@ return
  ::)
 declare function xqo:renderers($funs as function (*)*, $qname as xs:QName)
 as function (*)* { for $f in $funs
-let $ann := function-annotations($f)
+let $ann := function-annotations($f)=>map:merge()
 where map:contains($ann, $qname) and map:contains($ann, $xqo:ann-output)
 return $f };
 
 (:~
  : info about a render function
  ::)
-declare function xqo:render-map($function as function (*)?)
-as map (*) { let $ann := function-annotations($function)
+declare 
+function xqo:render-map($function as function (*)?)
+as map (*) {
+ let $ann := function-annotations($function)=>map:merge()
 let $key :=
     if (map:contains($ann, $xqo:module)) then
         $xqo:module

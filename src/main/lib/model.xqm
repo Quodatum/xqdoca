@@ -112,7 +112,7 @@ as map(*)
               "isParsed":  $parse instance of element(Module)
               }
    
-   let $analysis:= if($isParsed=>trace("OK " || $url))
+   let $analysis:= if($isParsed)
                    then let $xqdoc:=  xqdc:build($parse,$spath,$opts)                    
                      let $namespaces:= xqd:namespaces( $xqdoc, $opts?platform) 
                                                   (:~ =>trace("prefixes: ") ~:)

@@ -19,14 +19,13 @@ declare namespace xqdoc="http://www.xqdoc.org/1.0";
  @param $opts {"body-full","body-items","refs"}
 
 :)
-declare function xqdc:build($parse as element(Module),
+declare function xqdc:build($mod as element(Module),
                             $url as xs:string,
                             $opts as map(*)
 ) as element(xqdoc:xqdoc)
 {
   let $version:=$opts?xqdoc?version
-  let $def-fn-uri:=xqdc:default-fn-uri($parse)
-  let $mod:= $parse/Module
+  let $def-fn-uri:=xqdc:default-fn-uri($mod)
   let $staticNS:=xqn:ns-all($mod,$opts?platform)
  
   return <xqdoc:xqdoc xmlns:xqdoc="http://www.xqdoc.org/1.0">
@@ -36,7 +35,7 @@ declare function xqdc:build($parse as element(Module),
 	  </xqdoc:control>{
 	   xqdc:module($mod, $url, $opts)
 
-    ,xqdc:wrap($parse/Module/(MainModule|LibraryModule)/Prolog/Import/ModuleImport
+    ,xqdc:wrap($mod/(MainModule|LibraryModule)/Prolog/Import/ModuleImport
                 ,xs:QName("xqdoc:imports")
                 ,xqdc:import(?,$opts))
  
